@@ -1,1 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframes — AI Order Lifecycle Support Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:#1B3A5C; --blue:#2E75B6; --midblue:#4A90C4; --lblue:#D6E4F0;
+    --sky:#EEF6FF; --lgray:#F5F7FA; --mgray:#DEE3EA; --dgray:#4A4A4A;
+    --white:#FFFFFF; --black:#1A1A1A; --green:#1A7A4A; --lgreen:#E6F4ED;
+    --red:#8B1A1A; --lred:#FCE8E8; --amber:#C77700; --lamber:#FFF3CD;
+    --purple:#5B2D8E; --lpurple:#EDE0F8; --border:#C5CDD8;
+    --radius:10px; --shadow:0 2px 16px rgba(27,58,92,.10);
+    --shadow-sm:0 1px 6px rgba(27,58,92,.08);
+  }
+  body { font-family:'DM Sans',sans-serif; background:#ECF1F7; color:var(--black); min-height:100vh; }
+  .page-header { background:var(--navy); padding:26px 40px 20px; position:sticky; top:0; z-index:100; box-shadow:0 2px 20px rgba(0,0,0,.25); }
+  .page-header h1 { font-family:'Playfair Display',serif; font-size:21px; color:#fff; }
+  .page-header p  { font-size:11px; color:#A8C8E8; margin-top:4px; font-family:'DM Mono',monospace; letter-spacing:.5px; }
+  .header-meta { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .meta-pill { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:20px; padding:3px 12px; font-size:11px; color:#D6E4F0; font-weight:500; }
+  .nav-tabs { display:flex; gap:0; background:#fff; border-bottom:2px solid var(--mgray); padding:0 40px; overflow-x:auto; position:sticky; top:82px; z-index:99; box-shadow:var(--shadow-sm); }
+  .nav-tab  { padding:13px 18px; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--dgray); border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; transition:all .2s; display:flex; align-items:center; gap:7px; }
+  .nav-tab:hover { color:var(--blue); }
+  .nav-tab.active { color:var(--navy); border-bottom-color:var(--blue); }
+  .tab-badge { background:var(--lblue); color:var(--navy); border-radius:10px; padding:1px 7px; font-size:10px; font-weight:700; }
+  .nav-tab.active .tab-badge { background:var(--navy); color:#fff; }
+  .main { padding:34px 40px 60px; max-width:1300px; margin:0 auto; }
+  .screen-panel { display:none; }
+  .screen-panel.active { display:block; }
+  .screen-title { display:flex; align-items:flex-start; gap:14px; margin-bottom:26px; }
+  .screen-badge { background:var(--navy); color:#fff; border-radius:8px; padding:6px 14px; font-family:'DM Mono',monospace; font-size:12px; font-weight:500; white-space:nowrap; }
+  .screen-title h2 { font-size:21px; font-weight:700; color:var(--navy); }
+  .screen-title p  { font-size:13px; color:var(--dgray); margin-top:2px; }
+  .summary-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:26px; }
+  .summary-card { background:#fff; border-radius:10px; border:1px solid var(--border); padding:13px 15px; box-shadow:var(--shadow-sm); }
+  .summary-card .s-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--midblue); margin-bottom:2px; }
+  .summary-card .s-val { font-size:20px; font-weight:700; color:var(--navy); }
+  .summary-card .s-sub { font-size:11px; color:var(--dgray); }
+  .wf-layout { display:grid; grid-template-columns:1fr 330px; gap:26px; align-items:start; }
+  .device-frame { background:var(--white); border-radius:16px; border:2px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+  .device-bar { background:#2C2C2E; padding:9px 16px; display:flex; align-items:center; gap:8px; }
+  .device-dot { width:9px; height:9px; border-radius:50%; }
+  .d-red{background:#FF5F57;} .d-amber{background:#FEBC2E;} .d-green{background:#28C840;}
+  .device-url { flex:1; background:rgba(255,255,255,.10); border-radius:5px; padding:3px 12px; font-family:'DM Mono',monospace; font-size:10px; color:#A8C8E8; margin:0 8px; }
+  .wf-header { background:var(--navy); padding:13px 20px; display:flex; align-items:center; justify-content:space-between; }
+  .wf-header-logo { color:#fff; font-weight:700; font-size:14px; }
+  .wf-header-logo span { color:var(--midblue); }
+  .wf-header-back { color:#A8C8E8; font-size:12px; cursor:pointer; }
+  .wf-nav-items { display:flex; gap:16px; }
+  .wf-nav-item { color:#A8C8E8; font-size:11px; cursor:pointer; }
+  .wf-nav-item.active { color:#fff; font-weight:600; border-bottom:2px solid var(--midblue); padding-bottom:2px; }
+  .wf-ann { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:var(--navy); color:#fff; font-size:8px; font-weight:700; margin-left:5px; vertical-align:middle; }
+  .wf-ann.green{background:var(--green);} .wf-ann.red{background:var(--red);} .wf-ann.amber{background:var(--amber);} .wf-ann.purple{background:var(--purple);}
+  .wf-section { padding:14px 20px; border-bottom:1px solid var(--mgray); }
+  .wf-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--midblue); margin-bottom:5px; }
+  .wf-divider { height:1px; background:var(--mgray); margin:0 20px; }
+  .home-wrap { padding:20px; background:var(--sky); }
+  .home-greeting { font-size:18px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+  .home-sub { font-size:12px; color:var(--dgray); margin-bottom:18px; }
+  .action-btn-list { display:flex; flex-direction:column; gap:10px; }
+  .action-btn { display:flex; align-items:center; gap:12px; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:13px 16px; cursor:pointer; transition:all .15s; box-shadow:var(--shadow-sm); }
+  .action-btn:hover { border-color:var(--blue); background:var(--sky); }
+  .action-btn .ab-icon { font-size:20px; min-width:28px; text-align:center; }
+  .action-btn .ab-text { font-size:13px; font-weight:600; color:var(--navy); }
+  .action-btn .ab-sub  { font-size:11px; color:var(--dgray); margin-top:1px; }
+  .action-btn .ab-arrow{ margin-left:auto; color:var(--midblue); font-size:14px; }
+  .action-btn.agent { border-color:#e0b0b0; background:var(--lred); }
+  .action-btn.agent .ab-text { color:var(--red); }
+  .action-btn.agent .ab-arrow { color:var(--red); }
+  .chat-wrap { padding:14px 18px; background:var(--sky); min-height:240px; }
+  .chat-bubble { max-width:80%; padding:9px 13px; border-radius:12px; font-size:12px; line-height:1.5; margin-bottom:10px; }
+  .chat-bot  { background:#fff; border:1px solid var(--border); margin-right:auto; border-bottom-left-radius:3px; color:var(--black); }
+  .chat-user { background:var(--navy); color:#fff; margin-left:auto; border-bottom-right-radius:3px; }
+  .chat-sender { font-size:9px; font-weight:700; letter-spacing:.5px; margin-bottom:3px; }
+  .chat-sender.bot  { color:var(--blue); }
+  .chat-sender.user { color:#A8C8E8; text-align:right; }
+  .chat-typing { display:flex; gap:4px; align-items:center; padding:4px 0; }
+  .chat-dot { width:7px; height:7px; border-radius:50%; background:var(--mgray); animation:bounce .9s infinite; }
+  .chat-dot:nth-child(2){animation-delay:.15s;} .chat-dot:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-5px);} }
+  .inline-order-card { background:var(--lgray); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:8px; }
+  .ioc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .ioc-title { font-size:11px; font-weight:700; color:var(--navy); }
+  .ioc-row  { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--mgray); }
+  .ioc-row:last-child { border-bottom:none; }
+  .ioc-key  { color:var(--dgray); }
+  .ioc-val  { color:var(--navy); font-weight:600; }
+  .chat-quick-replies { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .quick-reply { border:1.5px solid var(--blue); color:var(--blue); border-radius:20px; padding:4px 12px; font-size:11px; font-weight:600; cursor:pointer; background:#fff; }
+  .chat-input-row { display:flex; gap:8px; padding:11px 18px; border-top:1px solid var(--mgray); background:#fff; align-items:center; }
+  .chat-input { flex:1; border:1.5px solid var(--border); border-radius:22px; padding:8px 15px; font-size:12px; color:var(--dgray); font-family:'DM Sans',sans-serif; background:var(--lgray); }
+  .chat-send  { width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; }
+  .status-badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:10px; font-weight:700; letter-spacing:.4px; }
+  .s-shipped   {background:var(--lblue);  color:var(--navy);}
+  .s-delivered {background:var(--lgreen); color:var(--green);}
+  .s-pending   {background:var(--lamber); color:var(--amber);}
+  .s-error     {background:var(--lred);   color:var(--red);}
+  .s-purple    {background:var(--lpurple);color:var(--purple);}
+  .s-otd       {background:#E8F0FE;       color:#1A56DB;}
+  .timeline { padding:0 20px 14px; }
+  .tl-step  { display:flex; gap:12px; position:relative; padding-bottom:14px; }
+  .tl-step::before { content:''; position:absolute; left:13px; top:26px; width:2px; bottom:0; background:var(--mgray); }
+  .tl-step:last-child::before { display:none; }
+  .tl-dot   { min-width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; z-index:1; }
+  .tl-dot.done   { background:var(--green); color:#fff; }
+  .tl-dot.active { background:var(--blue);  color:#fff; border:2px solid #fff; box-shadow:0 0 0 2px var(--blue); }
+  .tl-dot.pending{ background:var(--mgray); color:var(--dgray); }
+  .tl-label { font-size:12px; font-weight:600; color:var(--navy); }
+  .tl-sub   { font-size:10px; color:var(--dgray); margin-top:1px; }
+  .info-row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--lgray); font-size:12px; }
+  .info-row:last-child { border-bottom:none; }
+  .info-key { color:var(--dgray); font-weight:500; }
+  .info-val { color:var(--navy); font-weight:600; }
+  .wf-form-label { font-size:11px; font-weight:600; color:var(--navy); margin-top:12px; display:block; }
+  .wf-input  { width:100%; border:1.5px solid var(--border); border-radius:8px; padding:9px 12px; font-size:12px; font-family:'DM Sans',sans-serif; color:var(--dgray); background:var(--lgray); margin-top:4px; }
+  .wf-textarea { width:100%; border:1.5px solid var(--border); border-radius:8px; padding:9px 12px; font-size:12px; font-family:'DM Sans',sans-serif; color:var(--dgray); background:var(--lgray); margin-top:4px; min-height:70px; resize:vertical; }
+  .wf-btn { display:block; width:100%; padding:11px; border-radius:8px; font-size:13px; font-weight:700; border:none; cursor:pointer; margin-top:10px; text-align:center; font-family:'DM Sans',sans-serif; }
+  .wf-btn.primary   { background:var(--navy);   color:#fff; }
+  .wf-btn.secondary { background:var(--lgray);  color:var(--navy); border:1.5px solid var(--border); }
+  .wf-btn.success   { background:var(--lgreen); color:var(--green); border:1.5px solid #a8d8bc; }
+  .wf-btn.danger    { background:var(--lred);   color:var(--red);   border:1.5px solid #f0b3b3; }
+  .wf-btn.outline   { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .radio-group { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .radio-option { display:flex; align-items:center; gap:10px; background:var(--lgray); border:1.5px solid var(--border); border-radius:8px; padding:10px 13px; cursor:pointer; }
+  .radio-option.selected { background:var(--lblue); border-color:var(--blue); }
+  .radio-circle { width:16px; height:16px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .radio-option.selected .radio-circle { border-color:var(--blue); background:var(--blue); }
+  .radio-option.selected .radio-circle::after { content:''; width:6px; height:6px; border-radius:50%; background:#fff; }
+  .radio-label { font-size:12px; font-weight:500; color:var(--navy); }
+  .file-upload { border:2px dashed var(--border); border-radius:8px; padding:14px; text-align:center; background:var(--lgray); margin-top:4px; cursor:pointer; }
+  .file-upload span { font-size:12px; color:var(--dgray); }
+  .file-upload .fu-icon { font-size:22px; display:block; margin-bottom:4px; }
+  .step-indicator { display:flex; align-items:center; padding:12px 20px; background:var(--lgray); border-bottom:1px solid var(--mgray); }
+  .step-item { display:flex; align-items:center; gap:5px; }
+  .step-num  { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+  .step-num.done   { background:var(--green); color:#fff; }
+  .step-num.active { background:var(--navy);  color:#fff; }
+  .step-num.pending{ background:var(--mgray); color:var(--dgray); }
+  .step-text { font-size:11px; font-weight:600; }
+  .step-text.done   { color:var(--green); }
+  .step-text.active { color:var(--navy); }
+  .step-text.pending{ color:var(--mgray); }
+  .step-line { flex:1; height:2px; background:var(--mgray); margin:0 5px; }
+  .step-line.done { background:var(--green); }
+  .confirm-card { margin:14px 20px; padding:18px; background:var(--lgreen); border:1.5px solid #a8d8bc; border-radius:12px; text-align:center; }
+  .confirm-icon  { font-size:32px; margin-bottom:6px; }
+  .confirm-title { font-size:14px; font-weight:700; color:var(--green); margin-bottom:3px; }
+  .confirm-sub   { font-size:12px; color:#2A6B45; }
+  .confirm-ref   { margin-top:10px; background:#fff; border-radius:8px; padding:8px 14px; display:inline-block; font-family:'DM Mono',monospace; font-size:14px; color:var(--navy); font-weight:700; letter-spacing:1px; border:1px solid #a8d8bc; }
+  .esc-card { margin:14px 20px; padding:16px; background:var(--lamber); border:1.5px solid #e0c078; border-radius:12px; }
+  .esc-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .esc-icon  { font-size:20px; }
+  .esc-title { font-size:13px; font-weight:700; color:var(--amber); }
+  .wait-pill { display:inline-flex; align-items:center; gap:6px; background:var(--lpurple); border:1.5px solid #c5a0e8; border-radius:20px; padding:5px 14px; margin:10px 0; }
+  .wait-pill span { font-size:12px; font-weight:700; color:var(--purple); }
+  .fr-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .fr-tag  { background:var(--lblue); color:var(--navy); border-radius:4px; padding:2px 7px; font-size:10px; font-weight:700; font-family:'DM Mono',monospace; }
+  .annotation-panel { display:flex; flex-direction:column; gap:12px; }
+  .annotation-card { background:#fff; border-radius:10px; border:1px solid var(--border); padding:13px 15px; box-shadow:var(--shadow-sm); }
+  .annotation-card h4 { font-size:11px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+  .annotation-item { display:flex; gap:8px; margin-bottom:6px; font-size:12px; color:var(--dgray); line-height:1.5; }
+  .ann-num { min-width:18px; height:18px; border-radius:50%; background:var(--navy); color:#fff; font-size:8px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .ann-num.green{background:var(--green);} .ann-num.red{background:var(--red);} .ann-num.amber{background:var(--amber);} .ann-num.purple{background:var(--purple);}
+  .change-badge { display:inline-block; background:var(--lgreen); color:var(--green); border:1px solid #a8d8bc; border-radius:4px; padding:1px 7px; font-size:10px; font-weight:700; margin-left:6px; }
+  .new-badge    { background:var(--lblue); color:var(--navy); }
+  @media(max-width:900px){
+    .wf-layout{grid-template-columns:1fr;}
+    .main{padding:20px 14px 40px;}
+    .nav-tabs{padding:0 14px;}
+    .page-header{padding:16px 14px;}
+    .summary-bar{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
 
+<div class="page-header">
+  <h1>Wireframes — AI Order Lifecycle Support Bot</h1>
+  <p>BA PORTFOLIO ARTEFACT  ·  ARJUN VANNATHAN KANDY  ·  v2.0  ·  JUNE 2026  ·  REVISED WITH REFERENCE INPUT</p>
+  <div class="header-meta">
+    <span class="meta-pill">5 Screens</span>
+    <span class="meta-pill">Lo-Fidelity</span>
+    <span class="meta-pill">Annotated</span>
+    <span class="meta-pill">v2.0 — Updated</span>
+    <span class="meta-pill" style="background:rgba(26,122,74,.3);border-color:rgba(26,122,74,.4);">✓ Reference Merged</span>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="showTab('home')">🏠 Home Screen <span class="tab-badge">WF-01</span></div>
+  <div class="nav-tab" onclick="showTab('chat')">💬 Chat Conversation <span class="tab-badge">WF-02</span></div>
+  <div class="nav-tab" onclick="showTab('tracking')">📦 Order Tracking <span class="tab-badge">WF-03</span></div>
+  <div class="nav-tab" onclick="showTab('return')">🔄 Return Request <span class="tab-badge">WF-04</span></div>
+  <div class="nav-tab" onclick="showTab('escalation')">🎯 Escalation <span class="tab-badge">WF-05</span></div>
+</div>
+
+<div class="main">
+
+<!-- WF-01 -->
+<div class="screen-panel active" id="panel-home">
+  <div class="screen-title">
+    <span class="screen-badge">WF-01</span>
+    <div>
+      <h2>Chatbot Home Screen <span class="change-badge new-badge">NEW</span></h2>
+      <p>Landing screen — greets customer by name and surfaces all primary support actions as tap-friendly buttons</p>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-card"><div class="s-label">Linked UCs</div><div class="s-val">UC-01</div><div class="s-sub">UC-03, UC-04, UC-07</div></div>
+    <div class="summary-card"><div class="s-label">User Stories</div><div class="s-val">US-01</div><div class="s-sub">US-05, US-11, US-13</div></div>
+    <div class="summary-card"><div class="s-label">Linked FRs</div><div class="s-val">FR-01</div><div class="s-sub">FR-03, FR-05, FR-16</div></div>
+    <div class="summary-card"><div class="s-label">NFR</div><div class="s-val">NFR-07</div><div class="s-sub">First-use no onboarding</div></div>
+  </div>
+  <div class="wf-layout">
+    <div>
+      <div class="device-frame">
+        <div class="device-bar">
+          <div class="device-dot d-red"></div><div class="device-dot d-amber"></div><div class="device-dot d-green"></div>
+          <div class="device-url">shop.example.com/support</div>
+        </div>
+        <div class="wf-header">
+          <div class="wf-header-logo">Shop<span>Bot</span></div>
+          <div class="wf-nav-items">
+            <div class="wf-nav-item active">Support</div>
+            <div class="wf-nav-item">Orders</div>
+            <div class="wf-nav-item">Account</div>
+          </div>
+        </div>
+        <div style="padding:8px 20px;background:var(--lgreen);display:flex;align-items:center;gap:8px;border-bottom:1px solid #a8d8bc;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--green);"></div>
+          <span style="font-size:11px;font-weight:600;color:var(--green);">Support Bot is online — response in &lt;2 seconds</span>
+          <span class="wf-ann green" style="margin-left:auto;">1</span>
+        </div>
+        <div class="home-wrap">
+          <div class="home-greeting">Hello, Sarah 👋 <span class="wf-ann">2</span></div>
+          <div class="home-sub">How can I help you today? Choose an option or type your question below.</div>
+          <div class="action-btn-list">
+            <div class="action-btn">
+              <span class="ab-icon">📦</span>
+              <div><div class="ab-text">Track My Order</div><div class="ab-sub">Check status, ETA and live updates</div></div>
+              <span class="ab-arrow">›</span><span class="wf-ann">3</span>
+            </div>
+            <div class="action-btn">
+              <span class="ab-icon">↩️</span>
+              <div><div class="ab-text">Start a Return</div><div class="ab-sub">Initiate return for a recent order</div></div>
+              <span class="ab-arrow">›</span>
+            </div>
+            <div class="action-btn">
+              <span class="ab-icon">💳</span>
+              <div><div class="ab-text">Check Refund Status</div><div class="ab-sub">View refund progress and timeline</div></div>
+              <span class="ab-arrow">›</span>
+            </div>
+            <div class="action-btn">
+              <span class="ab-icon">🛍️</span>
+              <div><div class="ab-text">Product Questions</div><div class="ab-sub">Check availability, specs, alternatives</div></div>
+              <span class="ab-arrow">›</span><span class="wf-ann purple">4</span>
+            </div>
+            <div class="action-btn agent">
+              <span class="ab-icon">👨‍💼</span>
+              <div><div class="ab-text">Speak with an Agent</div><div class="ab-sub">Connect to a human support specialist</div></div>
+              <span class="ab-arrow">›</span><span class="wf-ann red">5</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-row" style="border-top:2px solid var(--mgray);">
+          <input class="chat-input" placeholder="Type your question below…" readonly>
+          <span class="wf-ann">6</span>
+          <button class="chat-send">➤</button>
+        </div>
+        <div style="padding:7px 20px 10px;text-align:center;background:var(--lgray);border-top:1px solid var(--mgray);">
+          <span style="font-size:10px;color:var(--dgray);">🔒 Your data is secure. &nbsp;|&nbsp; </span>
+          <span style="font-size:10px;color:var(--blue);cursor:pointer;">Privacy Policy</span>
+        </div>
+      </div>
+    </div>
+    <div class="annotation-panel">
+      <div class="annotation-card">
+        <h4>Screen Annotations</h4>
+        <div class="annotation-item"><span class="ann-num green">1</span><span><b>Availability bar</b> — real-time bot status. Turns amber ("Queue: ~5 min") when escalation load is high.</span></div>
+        <div class="annotation-item"><span class="ann-num">2</span><span><b>Personalised greeting</b> — customer name pulled from session/login. Anonymous users see "Hello there 👋". Addresses NFR-07.</span></div>
+        <div class="annotation-item"><span class="ann-num">3</span><span><b>Primary action buttons</b> — each maps to a core use case. Tap navigates directly to the relevant flow.</span></div>
+        <div class="annotation-item"><span class="ann-num purple">4</span><span><b>Product Questions</b> — routes to UC-05 (product availability query flow).</span></div>
+        <div class="annotation-item"><span class="ann-num red">5</span><span><b>Speak with Agent</b> — visually distinct (red tint). Directly triggers UC-07 escalation. FR-16.</span></div>
+        <div class="annotation-item"><span class="ann-num">6</span><span><b>Free-text input</b> — natural language routed through NLP intent layer (UC-10).</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>What's New in v2.0</h4>
+        <div class="annotation-item"><span>✅</span><span>Entire home screen added from reference</span></div>
+        <div class="annotation-item"><span>✅</span><span>Named action buttons with subtitles</span></div>
+        <div class="annotation-item"><span>✅</span><span>Agent button visually separated with red treatment</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Linked Requirements</h4>
+        <div class="fr-tags">
+          <span class="fr-tag">FR-01</span><span class="fr-tag">FR-03</span><span class="fr-tag">FR-05</span>
+          <span class="fr-tag">FR-09</span><span class="fr-tag">FR-16</span><span class="fr-tag">NFR-07</span><span class="fr-tag">NFR-10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WF-02 -->
+<div class="screen-panel" id="panel-chat">
+  <div class="screen-title">
+    <span class="screen-badge">WF-02</span>
+    <div>
+      <h2>Chat Conversation Screen <span class="change-badge new-badge">NEW</span></h2>
+      <p>Live chat view — bot/customer exchange with inline order status card embedded in bot response</p>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-card"><div class="s-label">Use Case</div><div class="s-val">UC-01</div><div class="s-sub">UC-10 (NLP)</div></div>
+    <div class="summary-card"><div class="s-label">User Story</div><div class="s-val">US-01</div><div class="s-sub">Tracks order in chat</div></div>
+    <div class="summary-card"><div class="s-label">Linked FRs</div><div class="s-val">FR-02</div><div class="s-sub">FR-03, FR-04, FR-12</div></div>
+    <div class="summary-card"><div class="s-label">Response Time</div><div class="s-val">&lt;5s</div><div class="s-sub">NFR-01</div></div>
+  </div>
+  <div class="wf-layout">
+    <div>
+      <div class="device-frame">
+        <div class="device-bar">
+          <div class="device-dot d-red"></div><div class="device-dot d-amber"></div><div class="device-dot d-green"></div>
+          <div class="device-url">shop.example.com/support/chat</div>
+        </div>
+        <div class="wf-header">
+          <div class="wf-header-back">← Home</div>
+          <div class="wf-header-logo" style="position:absolute;left:50%;transform:translateX(-50%);">Shop<span>Bot</span></div>
+          <div style="color:#A8C8E8;font-size:11px;">● Online</div>
+        </div>
+        <div class="chat-wrap" style="min-height:360px;">
+          <div class="chat-bubble chat-bot">
+            <div class="chat-sender bot">SHOPBOT</div>
+            Hello, Sarah! How can I help you today?
+            <span class="wf-ann">1</span>
+          </div>
+          <div class="chat-bubble chat-user" style="margin-top:6px;">
+            <div class="chat-sender user">YOU</div>
+            I want to track my order.
+          </div>
+          <div class="chat-bubble chat-bot">
+            <div class="chat-sender bot">SHOPBOT</div>
+            Sure! Please enter your Order ID and I'll look that up for you right away.
+            <span class="wf-ann">2</span>
+          </div>
+          <div class="chat-bubble chat-user">
+            <div class="chat-sender user">YOU</div>
+            ORD-123456
+          </div>
+          <div class="chat-bubble chat-bot">
+            <div class="chat-sender bot">SHOPBOT</div>
+            <span style="color:var(--dgray);font-size:11px;">Thank you. Retrieving your order details…</span>
+            <div class="chat-typing" style="margin-top:6px;">
+              <div class="chat-dot"></div><div class="chat-dot"></div><div class="chat-dot"></div>
+            </div>
+            <span class="wf-ann amber">3</span>
+          </div>
+          <div class="chat-bubble chat-bot" style="max-width:90%;">
+            <div class="chat-sender bot">SHOPBOT</div>
+            Here's your order status:
+            <div class="inline-order-card">
+              <div class="ioc-header">
+                <span class="ioc-title">📦 Order Status</span>
+                <span class="status-badge s-otd">● Out for Delivery</span>
+              </div>
+              <div class="ioc-row"><span class="ioc-key">Order ID</span><span class="ioc-val" style="font-family:'DM Mono',monospace;font-size:11px;">ORD-123456</span></div>
+              <div class="ioc-row"><span class="ioc-key">Status</span><span class="ioc-val">Out for Delivery</span></div>
+              <div class="ioc-row"><span class="ioc-key">Est. Delivery</span><span class="ioc-val">June 12, 2026</span></div>
+            </div>
+            <span class="wf-ann green">4</span>
+            <div style="margin-top:8px;font-size:12px;color:var(--dgray);">Need more help?</div>
+            <div class="chat-quick-replies">
+              <span class="quick-reply">📦 Track Another</span>
+              <span class="quick-reply">↩️ Return Item</span>
+              <span class="quick-reply">👨‍💼 Speak to Agent</span>
+            </div>
+            <span class="wf-ann purple">5</span>
+          </div>
+        </div>
+        <div class="chat-input-row" style="border-top:2px solid var(--mgray);">
+          <input class="chat-input" placeholder="Enter message…" readonly>
+          <button class="chat-send">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="annotation-panel">
+      <div class="annotation-card">
+        <h4>Screen Annotations</h4>
+        <div class="annotation-item"><span class="ann-num">1</span><span><b>Bot opener</b> — personalised greeting reused from home screen session.</span></div>
+        <div class="annotation-item"><span class="ann-num">2</span><span><b>Order ID prompt</b> — bot asks for identifier after intent classified as Order Tracking (FR-02).</span></div>
+        <div class="annotation-item"><span class="ann-num amber">3</span><span><b>Typing indicator</b> — animated dots shown during backend data retrieval (&lt;2s, NFR-02).</span></div>
+        <div class="annotation-item"><span class="ann-num green">4</span><span><b>Inline order card</b> — structured card embedded inside chat bubble. From reference input.</span></div>
+        <div class="annotation-item"><span class="ann-num purple">5</span><span><b>Contextual quick replies</b> — dynamically generated based on current intent.</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>What's New in v2.0</h4>
+        <div class="annotation-item"><span>✅</span><span>Entire conversation screen added</span></div>
+        <div class="annotation-item"><span>✅</span><span>Inline order status card from reference</span></div>
+        <div class="annotation-item"><span>✅</span><span>Contextual follow-on quick replies</span></div>
+        <div class="annotation-item"><span>✅</span><span>Typing indicator for NLP processing</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Linked Requirements</h4>
+        <div class="fr-tags">
+          <span class="fr-tag">FR-02</span><span class="fr-tag">FR-03</span><span class="fr-tag">FR-04</span>
+          <span class="fr-tag">FR-12</span><span class="fr-tag">FR-13</span><span class="fr-tag">NFR-01</span><span class="fr-tag">NFR-02</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WF-03 -->
+<div class="screen-panel" id="panel-tracking">
+  <div class="screen-title">
+    <span class="screen-badge">WF-03</span>
+    <div>
+      <h2>Order Tracking Dashboard <span class="change-badge">Updated</span></h2>
+      <p>Full-page tracking view — 6-stage timeline, customer name, order date added from reference</p>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-card"><div class="s-label">Use Case</div><div class="s-val">UC-01</div><div class="s-sub">Track Order Status</div></div>
+    <div class="summary-card"><div class="s-label">User Stories</div><div class="s-val">US-01</div><div class="s-sub">US-02, US-03</div></div>
+    <div class="summary-card"><div class="s-label">Linked FRs</div><div class="s-val">FR-03</div><div class="s-sub">FR-04, FR-11</div></div>
+    <div class="summary-card"><div class="s-label">Data Source</div><div class="s-val">Mock</div><div class="s-sub">JSON order dataset</div></div>
+  </div>
+  <div class="wf-layout">
+    <div>
+      <div class="device-frame">
+        <div class="device-bar">
+          <div class="device-dot d-red"></div><div class="device-dot d-amber"></div><div class="device-dot d-green"></div>
+          <div class="device-url">shop.example.com/support/track/ORD-123456</div>
+        </div>
+        <div class="wf-header">
+          <div class="wf-header-back">← Back to Chat</div>
+          <div class="wf-header-logo" style="position:absolute;left:50%;transform:translateX(-50%);">Order Tracking</div>
+          <div></div>
+        </div>
+        <div class="wf-section" style="background:var(--navy);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div class="wf-label" style="color:#A8C8E8;">ORDER NUMBER</div>
+              <div style="color:#fff;font-size:17px;font-weight:700;font-family:'DM Mono',monospace;">ORD-123456 <span class="wf-ann">1</span></div>
+            </div>
+            <span class="status-badge s-otd">● Out for Delivery</span>
+          </div>
+        </div>
+        <div class="wf-section" style="background:var(--lblue);">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div><div class="wf-label">CUSTOMER</div><div style="font-size:12px;font-weight:600;color:var(--navy);">Sarah Johnson <span class="wf-ann">2</span></div></div>
+            <div><div class="wf-label">ORDER DATE</div><div style="font-size:12px;font-weight:600;color:var(--navy);">June 5, 2026</div></div>
+            <div><div class="wf-label">EST. DELIVERY</div><div style="font-size:12px;font-weight:600;color:var(--green);">June 12, 2026 <span class="wf-ann green">3</span></div></div>
+          </div>
+        </div>
+        <div class="wf-section">
+          <div class="wf-label">ORDER PROGRESS <span class="wf-ann amber">4</span></div>
+        </div>
+        <div class="timeline">
+          <div class="tl-step"><div class="tl-dot done">✓</div><div><div class="tl-label">Order Confirmed</div><div class="tl-sub">Jun 5, 2026 · 9:14 AM</div></div></div>
+          <div class="tl-step"><div class="tl-dot done">✓</div><div><div class="tl-label">Payment Processed <span class="change-badge" style="font-size:9px;padding:1px 5px;">Added</span></div><div class="tl-sub">Jun 5, 2026 · 9:16 AM</div></div></div>
+          <div class="tl-step"><div class="tl-dot done">✓</div><div><div class="tl-label">Packed</div><div class="tl-sub">Jun 6, 2026 · 2:30 PM</div></div></div>
+          <div class="tl-step"><div class="tl-dot done">✓</div><div><div class="tl-label">Shipped</div><div class="tl-sub">Jun 8, 2026 · 8:00 AM</div></div></div>
+          <div class="tl-step"><div class="tl-dot active">➜</div><div><div class="tl-label" style="color:var(--blue);">Out for Delivery</div><div class="tl-sub">Jun 12, 2026 · Current Stage</div></div></div>
+          <div class="tl-step"><div class="tl-dot pending">○</div><div><div class="tl-label" style="color:var(--mgray);">Delivered</div><div class="tl-sub">Expected: Jun 12, 2026</div></div></div>
+        </div>
+        <div class="wf-divider"></div>
+        <div class="wf-section">
+          <div class="wf-label">CARRIER DETAILS</div>
+          <div class="info-row"><span class="info-key">Carrier</span><span class="info-val">FastShip Logistics <span class="wf-ann">5</span></span></div>
+          <div class="info-row"><span class="info-key">Tracking #</span><span class="info-val" style="font-family:'DM Mono',monospace;font-size:11px;">FS987654321</span></div>
+        </div>
+        <div style="padding:12px 20px 8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="wf-btn secondary" style="margin-top:0;">↩️ Start Return</button>
+          <button class="wf-btn outline"   style="margin-top:0;">💬 Contact Support</button>
+        </div>
+        <div style="padding:0 20px 14px;">
+          <button class="wf-btn primary" style="margin-top:0;">← Back to Chatbot</button>
+        </div>
+      </div>
+    </div>
+    <div class="annotation-panel">
+      <div class="annotation-card">
+        <h4>Screen Annotations</h4>
+        <div class="annotation-item"><span class="ann-num">1</span><span><b>Order number header</b> — on navy background. Masked for security per NFR-12.</span></div>
+        <div class="annotation-item"><span class="ann-num">2</span><span><b>Customer name + meta row</b> — added from reference. 3-column summary bar.</span></div>
+        <div class="annotation-item"><span class="ann-num green">3</span><span><b>ETA highlight</b> — green on time, amber on delay. Links to FR-11.</span></div>
+        <div class="annotation-item"><span class="ann-num amber">4</span><span><b>6-stage timeline</b> — "Payment Processed" added from reference. ➜ for active stage.</span></div>
+        <div class="annotation-item"><span class="ann-num">5</span><span><b>Carrier details</b> — FastShip Logistics per reference naming.</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Changes from v1.0</h4>
+        <div class="annotation-item"><span>✅</span><span>Customer name + order date row added</span></div>
+        <div class="annotation-item"><span>✅</span><span>"Payment Processed" stage added</span></div>
+        <div class="annotation-item"><span>✅</span><span>Active stage uses ➜ arrow symbol</span></div>
+        <div class="annotation-item"><span>✅</span><span>Carrier renamed to FastShip Logistics</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Linked Requirements</h4>
+        <div class="fr-tags">
+          <span class="fr-tag">FR-03</span><span class="fr-tag">FR-04</span><span class="fr-tag">FR-11</span><span class="fr-tag">NFR-01</span><span class="fr-tag">NFR-12</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WF-04 -->
+<div class="screen-panel" id="panel-return">
+  <div class="screen-title">
+    <span class="screen-badge">WF-04</span>
+    <div>
+      <h2>Return Request Screen <span class="change-badge">Updated</span></h2>
+      <p>Radio buttons, comments textarea, and optional photo upload added from reference</p>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-card"><div class="s-label">Use Cases</div><div class="s-val">UC-03</div><div class="s-sub">includes UC-04</div></div>
+    <div class="summary-card"><div class="s-label">User Stories</div><div class="s-val">US-05</div><div class="s-sub">US-06, US-07</div></div>
+    <div class="summary-card"><div class="s-label">Linked FRs</div><div class="s-val">FR-05</div><div class="s-sub">FR-06, FR-07</div></div>
+    <div class="summary-card"><div class="s-label">Policy</div><div class="s-val">30 Day</div><div class="s-sub">Return window</div></div>
+  </div>
+  <div class="wf-layout">
+    <div>
+      <div class="device-frame">
+        <div class="device-bar">
+          <div class="device-dot d-red"></div><div class="device-dot d-amber"></div><div class="device-dot d-green"></div>
+          <div class="device-url">shop.example.com/support/return</div>
+        </div>
+        <div class="wf-header">
+          <div class="wf-header-back">← Back</div>
+          <div class="wf-header-logo" style="position:absolute;left:50%;transform:translateX(-50%);">Return Request</div>
+          <div></div>
+        </div>
+        <div class="step-indicator">
+          <div class="step-item"><div class="step-num done">✓</div><span class="step-text done">Eligibility</span></div>
+          <div class="step-line done"></div>
+          <div class="step-item"><div class="step-num active">2</div><span class="step-text active">Reason</span></div>
+          <div class="step-line"></div>
+          <div class="step-item"><div class="step-num pending">3</div><span class="step-text pending">Confirm</span></div>
+          <div class="step-line"></div>
+          <div class="step-item"><div class="step-num pending">4</div><span class="step-text pending">Complete</span></div>
+          <span class="wf-ann" style="margin-left:8px;">1</span>
+        </div>
+        <div class="wf-section">
+          <div class="wf-label">ORDER DETAILS <span class="wf-ann">2</span></div>
+          <div class="info-row"><span class="info-key">Order Number</span><span class="info-val" style="font-family:'DM Mono',monospace;font-size:11px;">ORD-123456</span></div>
+          <div class="info-row"><span class="info-key">Product</span><span class="info-val">Wireless Headphones</span></div>
+          <div class="info-row"><span class="info-key">Purchased</span><span class="info-val">June 5, 2026 (7 days ago)</span></div>
+          <div class="info-row"><span class="info-key">Eligibility</span><span class="info-val"><span class="status-badge s-delivered">✓ Eligible</span></span></div>
+        </div>
+        <div class="wf-section">
+          <div class="wf-label">REASON FOR RETURN <span class="wf-ann">3</span></div>
+          <div class="radio-group">
+            <div class="radio-option"><div class="radio-circle"></div><span class="radio-label">Damaged Item</span></div>
+            <div class="radio-option selected"><div class="radio-circle"></div><span class="radio-label">Wrong Item Received</span></div>
+            <div class="radio-option"><div class="radio-circle"></div><span class="radio-label">Product Not as Expected</span></div>
+            <div class="radio-option"><div class="radio-circle"></div><span class="radio-label">Other</span></div>
+          </div>
+        </div>
+        <div class="wf-section">
+          <div class="wf-label">ADDITIONAL COMMENTS (OPTIONAL) <span class="wf-ann amber">4</span></div>
+          <textarea class="wf-textarea" placeholder="Describe the issue in more detail…" readonly></textarea>
+        </div>
+        <div class="wf-section">
+          <div class="wf-label">UPLOAD PHOTO (OPTIONAL) <span class="wf-ann purple">5</span></div>
+          <div class="file-upload">
+            <span class="fu-icon">📷</span>
+            <span>Tap to choose a file or drag and drop here</span><br>
+            <span style="font-size:10px;color:var(--mgray);">JPG, PNG up to 5MB</span>
+          </div>
+        </div>
+        <div style="margin:0 20px 12px;padding:10px 14px;background:var(--lblue);border-radius:8px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:16px;">💳</span>
+          <div style="flex:1;"><div style="font-size:11px;font-weight:700;color:var(--navy);">Refund Eligible — 3–5 business days</div><div style="font-size:10px;color:var(--dgray);">To original payment method</div></div>
+          <span class="wf-ann green">6</span>
+        </div>
+        <div style="padding:0 20px 8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="wf-btn secondary" style="margin-top:0;">← Back</button>
+          <button class="wf-btn primary"   style="margin-top:0;">Submit Return →</button>
+        </div>
+        <div style="padding:0 20px 14px;">
+          <button class="wf-btn danger" style="margin-top:0;font-size:11px;">✕ Cancel Return</button>
+        </div>
+      </div>
+    </div>
+    <div class="annotation-panel">
+      <div class="annotation-card">
+        <h4>Screen Annotations</h4>
+        <div class="annotation-item"><span class="ann-num">1</span><span><b>Step indicator</b> — 4-step progress tracker. Eligibility pre-confirmed in step 1.</span></div>
+        <div class="annotation-item"><span class="ann-num">2</span><span><b>Order details</b> — auto-populated from session. Product name added from reference.</span></div>
+        <div class="annotation-item"><span class="ann-num">3</span><span><b>Radio buttons</b> — improved from dropdown. 4 specific options from reference.</span></div>
+        <div class="annotation-item"><span class="ann-num amber">4</span><span><b>Comments textarea</b> — added from reference. Feeds into CRM ticket if escalated.</span></div>
+        <div class="annotation-item"><span class="ann-num purple">5</span><span><b>Photo upload</b> — added from reference. Optional evidence for damaged/wrong items.</span></div>
+        <div class="annotation-item"><span class="ann-num green">6</span><span><b>Inline refund confirmation</b> — UC-04 triggered automatically (include relationship).</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Changes from v1.0</h4>
+        <div class="annotation-item"><span>✅</span><span>Dropdown → Radio buttons</span></div>
+        <div class="annotation-item"><span>✅</span><span>Comments textarea added</span></div>
+        <div class="annotation-item"><span>✅</span><span>Photo upload added</span></div>
+        <div class="annotation-item"><span>✅</span><span>Product name shown in order details</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Linked Requirements</h4>
+        <div class="fr-tags">
+          <span class="fr-tag">FR-05</span><span class="fr-tag">FR-06</span><span class="fr-tag">FR-07</span>
+          <span class="fr-tag">FR-08</span><span class="fr-tag">NFR-08</span><span class="fr-tag">NFR-09</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WF-05 -->
+<div class="screen-panel" id="panel-escalation">
+  <div class="screen-title">
+    <span class="screen-badge">WF-05</span>
+    <div>
+      <h2>Escalation Confirmation <span class="change-badge">Updated</span></h2>
+      <p>Wait time, "Continue Waiting" and "Receive Email Updates" added from reference</p>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="summary-card"><div class="s-label">Use Cases</div><div class="s-val">UC-07</div><div class="s-sub">includes UC-08</div></div>
+    <div class="summary-card"><div class="s-label">User Stories</div><div class="s-val">US-13</div><div class="s-sub">US-14, US-15</div></div>
+    <div class="summary-card"><div class="s-label">Linked FRs</div><div class="s-val">FR-16</div><div class="s-sub">FR-17, FR-18</div></div>
+    <div class="summary-card"><div class="s-label">Wait Target</div><div class="s-val">~3 min</div><div class="s-sub">Displayed to customer</div></div>
+  </div>
+  <div class="wf-layout">
+    <div>
+      <div class="device-frame">
+        <div class="device-bar">
+          <div class="device-dot d-red"></div><div class="device-dot d-amber"></div><div class="device-dot d-green"></div>
+          <div class="device-url">shop.example.com/support/escalation</div>
+        </div>
+        <div class="wf-header">
+          <div class="wf-header-logo">Escalation to Support Agent</div>
+        </div>
+        <div class="esc-card">
+          <div class="esc-header">
+            <span class="esc-icon">⚠️</span>
+            <div>
+              <div class="esc-title">We couldn't fully resolve your request</div>
+              <div style="font-size:11px;color:var(--amber);">Connecting you to a specialist</div>
+            </div>
+            <span class="wf-ann amber" style="margin-left:auto;">1</span>
+          </div>
+          <div style="font-size:12px;color:var(--dgray);line-height:1.6;">
+            Your conversation history has been shared with a support specialist. You won't need to repeat anything.
+          </div>
+        </div>
+        <div class="confirm-card">
+          <div class="confirm-icon">🎫</div>
+          <div class="confirm-title">Support Ticket Created</div>
+          <div class="confirm-sub">Your case has been assigned to our team</div>
+          <div class="confirm-ref">SUP-2026-1458</div>
+          <span class="wf-ann green" style="display:block;width:16px;margin:8px auto 0;">2</span>
+        </div>
+        <div style="padding:0 20px;text-align:center;">
+          <div style="font-size:11px;color:var(--dgray);margin-bottom:6px;font-weight:600;">ESTIMATED WAIT TIME</div>
+          <div class="wait-pill" style="margin:0 auto;display:inline-flex;">
+            <span style="font-size:16px;">⏱️</span>
+            <span>Approximately 3 Minutes</span>
+          </div>
+          <span class="wf-ann purple" style="margin-left:6px;">3</span>
+        </div>
+        <div class="wf-section" style="margin-top:12px;">
+          <div class="wf-label">ISSUE SUMMARY <span class="wf-ann">4</span></div>
+          <div class="info-row"><span class="info-key">Issue Type</span><span class="info-val">Order Delay</span></div>
+          <div class="info-row"><span class="info-key">Order ID</span><span class="info-val" style="font-family:'DM Mono',monospace;font-size:11px;">ORD-123456</span></div>
+          <div class="info-row"><span class="info-key">Priority</span><span class="info-val"><span class="status-badge s-pending">Medium</span></span></div>
+          <div class="info-row"><span class="info-key">Transcript</span><span class="info-val" style="color:var(--blue);cursor:pointer;font-size:11px;">View 8 messages →</span></div>
+        </div>
+        <div style="padding:10px 20px 6px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="wf-btn primary"  style="margin-top:0;font-size:12px;">⏳ Continue Waiting</button>
+          <button class="wf-btn outline"  style="margin-top:0;font-size:12px;">📧 Email Updates</button>
+        </div>
+        <div style="padding:0 20px 6px;">
+          <button class="wf-btn secondary" style="margin-top:0;font-size:11px;">📋 Copy Ticket Number</button>
+        </div>
+        <div style="padding:0 20px 14px;">
+          <button class="wf-btn danger" style="margin-top:0;font-size:11px;">✕ Cancel — Return to Chatbot</button>
+          <span class="wf-ann red" style="float:right;margin-top:-28px;margin-right:2px;">5</span>
+        </div>
+      </div>
+    </div>
+    <div class="annotation-panel">
+      <div class="annotation-card">
+        <h4>Screen Annotations</h4>
+        <div class="annotation-item"><span class="ann-num amber">1</span><span><b>Escalation message</b> — "You won't need to repeat anything" addresses key AS-IS pain point.</span></div>
+        <div class="annotation-item"><span class="ann-num green">2</span><span><b>Ticket reference</b> — SUP-2026-XXXX format from reference. Prominent display.</span></div>
+        <div class="annotation-item"><span class="ann-num purple">3</span><span><b>Wait time display</b> — "Approximately 3 Minutes" from reference. Dynamic based on queue.</span></div>
+        <div class="annotation-item"><span class="ann-num">4</span><span><b>Issue summary</b> — "Order Delay" label from reference. Pre-filled for agent.</span></div>
+        <div class="annotation-item"><span class="ann-num red">5</span><span><b>Continue Waiting + Email Updates</b> — both from reference. Two clear customer paths.</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Changes from v1.0</h4>
+        <div class="annotation-item"><span>✅</span><span>"Continue Waiting" button added</span></div>
+        <div class="annotation-item"><span>✅</span><span>"Receive Email Updates" button added</span></div>
+        <div class="annotation-item"><span>✅</span><span>Estimated wait time displayed</span></div>
+        <div class="annotation-item"><span>✅</span><span>Ticket format updated to SUP-YYYY-XXXX</span></div>
+        <div class="annotation-item"><span>✅</span><span>Issue type label "Order Delay" from reference</span></div>
+      </div>
+      <div class="annotation-card">
+        <h4>Linked Requirements</h4>
+        <div class="fr-tags">
+          <span class="fr-tag">FR-16</span><span class="fr-tag">FR-17</span><span class="fr-tag">FR-18</span>
+          <span class="fr-tag">FR-19</span><span class="fr-tag">FR-20</span><span class="fr-tag">NFR-06</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.screen-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
